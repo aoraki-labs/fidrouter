@@ -37,6 +37,11 @@ what your enclave image bakes in, so a wrong key just fails token verification).
 4. Point the drop-in SDK / your users at it; register your enclave endpoint on the
    fidrouter platform.
 
+For GPT-6.3 Astra, set `POOL=shared-openai` on the adapter and provide `FID_OPENAI_KEY`
+to the enclave using the `shared-openai` pool in `config/pool.plain.json`. If you set
+`MODELS` explicitly or your validator returns a model allowlist, include `gpt-6.3-astra`
+there. Exchange the gateway key again to get a capability for the updated model list.
+
 ## Endpoint
 `POST /exchange {"key":"sk-..."}` → `{capability_token, tenant, enclave_url,
 expected_measurement, verify_url, models}` (401 if your New API rejects the key).
@@ -81,7 +86,7 @@ is **byte-identical**. Check both before piping it into a shell:
 
 ```bash
 curl -fsSL https://app.fidcore.xyz/enable.sh -o enable.sh
-sha256sum enable.sh          # expect: 1982298b3fe1cd9cf72377d1bb1350869329fb6228d88699bc70f941c8c1c6d0
+sha256sum enable.sh          # expect: dfee769bb56998b453838fe6b5b81495d3a5c8f1cd20f094a8a11d5fe4602189
 bash enable.sh --dry-run     # prints exactly what it would do, changes nothing
 ```
 

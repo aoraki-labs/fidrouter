@@ -89,7 +89,12 @@ ask EXPECTED_MEASUREMENT "Enclave measurement (sha256:...)" "${REG_MEAS:-}"
 # See docs/GATEWAY_INTEGRATION.md. Defaults to newapi, which works unmodified.
 VALIDATOR="${VALIDATOR:-newapi}"
 VERIFY_URL="${VERIFY_URL:-$PLATFORM}"
-MODELS="${MODELS:-claude-opus-5,claude-sonnet-5,claude-haiku-4-5-20251001}"
+POOL="${POOL:-shared}"
+DEFAULT_MODELS="claude-opus-5,claude-sonnet-5,claude-haiku-4-5-20251001"
+if [ "$POOL" = "shared-openai" ]; then
+  DEFAULT_MODELS="gpt-4o,gpt-6.3-astra"
+fi
+MODELS="${MODELS:-$DEFAULT_MODELS}"
 
 [ -n "${NEWAPI_BASE:-}" ] || { echo "need your gateway base URL" >&2; exit 1; }
 [ -n "${EXPECTED_MEASUREMENT:-}" ] || {
@@ -108,6 +113,8 @@ cat <<PLAN
   validator        : $VALIDATOR       (how your gateway is asked; see GATEWAY_INTEGRATION.md)
   enclave          : $ENCLAVE_URL
   measurement      : $EXPECTED_MEASUREMENT
+  upstream pool    : $POOL
+  default models   : $MODELS
   CP keypair       : generated LOCALLY; the seed is written to $DIR/cpadapter.env (0600,
                      owned by $SVC_USER) and is never transmitted anywhere
   NOT touched      : your gateway's config, data or process; no DB writes; no traffic proxied
@@ -176,6 +183,7 @@ NEWAPI_BASE=$NEWAPI_BASE
 ENCLAVE_URL=$ENCLAVE_URL
 EXPECTED_MEASUREMENT=$EXPECTED_MEASUREMENT
 VERIFY_URL=$VERIFY_URL
+POOL=$POOL
 MODELS=$MODELS
 VALIDATOR=$VALIDATOR
 PORT=$PORT
