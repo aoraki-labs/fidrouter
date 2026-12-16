@@ -41,7 +41,10 @@ ENCLAVE_URL = os.environ.get("ENCLAVE_URL", "")
 EXPECTED_MEASUREMENT = os.environ.get("EXPECTED_MEASUREMENT", "")
 VERIFY_URL = os.environ.get("VERIFY_URL", "")
 DEFAULT_POOL = os.environ.get("POOL", "shared")
-MODELS = [m for m in os.environ.get("MODELS", "claude-3,gpt-4o,claude-opus-5").split(",") if m]
+DEFAULT_MODELS = "claude-3,gpt-4o,claude-opus-5"
+if DEFAULT_POOL == "shared-openai":
+    DEFAULT_MODELS = "gpt-4o,gpt-6.3-astra"
+MODELS = [m for m in os.environ.get("MODELS", DEFAULT_MODELS).split(",") if m]
 TTL = int(os.environ.get("TTL", "3600"))
 QUOTA_PER_USD = int(os.environ.get("QUOTA_PER_USD", "500000"))  # New API rc.21 unit
 
